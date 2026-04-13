@@ -114,7 +114,7 @@ namespace CustomDifficulty {
             }
             difficulty += DifficultyModifier;
             difficulty = difficulty >= 0 ? difficulty : 0;
-            difficulty = Mathf.Max(difficulty, MinDifficulty + difficulty);
+            difficulty += MinDifficulty;
             //Plugin.Log.LogMessage($"Difficulty has been changed: {Mathf.Min(difficulty, MaxDifficulty)}");
             return Mathf.Min(difficulty, MaxDifficulty);
         }
