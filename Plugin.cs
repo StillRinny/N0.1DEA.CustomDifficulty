@@ -25,7 +25,7 @@ namespace CustomDifficulty
             Log.LogInfo($"Tip: Config filename is: \"{PluginInfo.PLUGIN_GUID}.cfg\"");
             harmony.PatchAll();
             CustomDifficulty.Config.Initialize(this);
-            Log.LogInfo($"Difficulty: \"{DiffConfig.CurrentDifficulty}\"; Min: {DiffConfig.MinDifficulty}; Max: {DiffConfig.MaxDifficulty}; Mod: {DiffConfig.DifficultyModifier}");
+            Log.LogInfo($"Difficulty: \"{DiffConfig.CurrentDifficulty}\"; Min: {DiffConfig.MinDifficulty}; Max: {DiffConfig.MaxDifficulty}");
             if (DiffConfig.ShouldAddChallenges) {
                 AnnoyingDifficultyChallenge.Add();
                 RandomDifficultyChallenge.Add();
@@ -38,7 +38,7 @@ namespace CustomDifficulty
 
             public const string PLUGIN_NAME =  "Custom Difficulty";
 
-            public const string PLUGIN_VERSION = "1.0";
+            public const string PLUGIN_VERSION = "1.1";
         }
 
         internal static void ShowChallengeActivation() {
