@@ -1,8 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using DiskCardGame;
 using HarmonyLib;
+
 using DiffConfig = CustomDifficulty.Config;
 
 namespace CustomDifficulty
@@ -24,6 +27,7 @@ namespace CustomDifficulty
                 Plugin.CurrentChallenge = Challenge.RandomDifficulty;
             }
             else {
+                Plugin.CurrentChallenge = AscensionChallenge.None;
                 DiffConfig.RefreshDifficulty();
             }
         }
@@ -69,9 +73,13 @@ namespace CustomDifficulty
             return codeInstructions;
         }
 
+        /*/
+         *  Show Challenges Activation on Battle start
+        /*/
         [HarmonyTranspiler]
         [HarmonyPatch(typeof(TurnManager), "SetupPhase", MethodType.Enumerator)]
         public static IEnumerable<CodeInstruction> TurnManager_SetupPhase(IEnumerable<CodeInstruction> instructions) {
+            if (!DiffConfig.ShouldAddChallenges) return instructions;
             List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
             //for(int i = 0; i < 220; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
             /*/ After: turnManager.StartCoroutine(Singleton<ResourcesManager>.Instance.Setup());

@@ -21,16 +21,16 @@ namespace CustomDifficulty
 
         private void Awake() {
             Log = Logger;
-            Log.LogInfo("Coded with <3 | by StillRinny");
-            Log.LogInfo($"Tip: Config filename is: \"{PluginInfo.PLUGIN_GUID}.cfg\"");
-            harmony.PatchAll();
             CustomDifficulty.Config.Initialize(this);
-            Log.LogInfo($"Difficulty: \"{DiffConfig.CurrentDifficulty}\"; Min: {DiffConfig.MinDifficulty}; Max: {DiffConfig.MaxDifficulty}");
+            harmony.PatchAll();
             if (DiffConfig.ShouldAddChallenges) {
                 AnnoyingDifficultyChallenge.Add();
                 RandomDifficultyChallenge.Add();
             }
-            Log.LogInfo("Loading finished!");
+            Log.LogInfo("Coded with <3 | by StillRinny");
+            Log.LogInfo($"Tip: Config filename is: \"{PluginInfo.PLUGIN_GUID}.cfg\"");
+            Log.LogInfo($"Difficulty: \"{DiffConfig.CurrentDifficulty}\"; Min: {DiffConfig.MinDifficulty}; Max: {DiffConfig.MaxDifficulty}");
+            //Log.LogInfo("Loading finished!");
         }
 
         private static class PluginInfo {
@@ -38,7 +38,7 @@ namespace CustomDifficulty
 
             public const string PLUGIN_NAME =  "Custom Difficulty";
 
-            public const string PLUGIN_VERSION = "1.1";
+            public const string PLUGIN_VERSION = "1.1.6";
         }
 
         internal static void ShowChallengeActivation() {
@@ -47,6 +47,19 @@ namespace CustomDifficulty
             }
         }
         
+        internal static int TryChangeChallengeIcon(int challenge) { // sample
+            if (CurrentChallenge == Challenge.AnnoyingDifficulty) {
+                challenge = (int)Challenge.AnnoyingDifficulty;
+            }
+            return challenge;
+        }
+
+        internal static string TryChangeGrizzly(string card) { // sample
+            if (card == "Grizzly") {
+                card = "Urayuli";
+            }
+            return card;
+        }
         // Nevernammed's Tools:
         // https://github.com/Nevernamed22/NevernamedsSigils/blob/master/NevernamedsSigils/Tools.cs
         internal static Texture2D LoadTex(string path) {
