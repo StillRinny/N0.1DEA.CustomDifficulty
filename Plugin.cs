@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
@@ -38,7 +39,7 @@ namespace CustomDifficulty
 
             public const string PLUGIN_NAME =  "Custom Difficulty";
 
-            public const string PLUGIN_VERSION = "1.1.6";
+            public const string PLUGIN_VERSION = "1.1.9";
         }
 
         internal static void ShowChallengeActivation() {
@@ -47,21 +48,41 @@ namespace CustomDifficulty
             }
         }
         
-        internal static int TryChangeChallengeIcon(int challenge) { // sample
+        internal static int TryChangeChallengeIcon(int challenge) {
             if (CurrentChallenge == Challenge.AnnoyingDifficulty) {
                 challenge = (int)Challenge.AnnoyingDifficulty;
             }
             return challenge;
         }
-
-        internal static string TryChangeGrizzly(string card) { // sample
+        
+        internal static string TryChangeGrizzly(string card) {
             if (card == "Grizzly") {
                 card = "Urayuli";
             }
             return card;
         }
-        // Nevernammed's Tools:
-        // https://github.com/Nevernamed22/NevernamedsSigils/blob/master/NevernamedsSigils/Tools.cs
+        
+        internal static bool TryMakeRandomReplacement(bool result, int seed, EncounterBlueprintData.CardBlueprint cardBlueprint) {
+            Log.LogError($"[{nameof(TryMakeRandomReplacement)}] Taken: {result}, seed: {seed}");
+            if (result) return true;
+            if (CurrentChallenge == Challenge.AnnoyingDifficulty) {
+                int replaceChance = cardBlueprint.randomReplaceChance != 0 ? cardBlueprint.randomReplaceChance : 20;
+                result = SeededRandom.Range(0, 100, seed) < replaceChance;
+                Log.LogError($"[{nameof(TryMakeRandomReplacement)}] Range: {SeededRandom.Range(0, 100, seed)}, Blueprint: {cardBlueprint.card.name} ({cardBlueprint.randomReplaceChance}), Result: {result}");
+            }
+            return result;
+        }
+
+        internal void ShowActivationIfRandomReplacement(int turnsTaken, CardInfo queuedCard, EncounterBlueprintData blueprint) { // объединить с ShowDifficultyChallengeUIIfTurnIsHarder, чтобы не делать 2 проверки?
+            if (CurrentChallenge != Challenge.AnnoyingDifficulty || blueprint == null || turnsTaken >= blueprint.turns.Count) return;
+            //Log.LogError($"[{nameof(ShowActivationIfRandomReplacement)}] turnsTaken: {turnsTaken}, queuedCard: {queuedCard.name}, blueprint: {blueprint.name}");
+            var turnPlan = blueprint.turns[turnsTaken];
+            if (!turnPlan.Exists(x => x.card == queuedCard || x.replacement == queuedCard)) 
+                ChallengeActivationUI.Instance.ShowActivation(Challenge.AnnoyingDifficulty);
+            /*else // log
+                Log.LogError($"[{nameof(ShowActivationIfRandomReplacement)}] Replacements not found");*/
+        }
+        
         internal static Texture2D LoadTex(string path) {
             byte[] imgBytes = ExtractEmbeddedResource(path);
             Texture2D tex = new Texture2D(2, 2);

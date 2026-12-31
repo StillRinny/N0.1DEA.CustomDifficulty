@@ -9,7 +9,7 @@ namespace CustomDifficulty.Challenges
             ID = ChallengeManager.Add(pluginGuid: "N0:1DEA",
                 title: "Annoying Difficulty",
                 description: "Sets the maximum in-game difficulty for all Card Battles",
-                pointValue: 20,
+                pointValue: 55,
                 iconTexture: Plugin.LoadTex($"{nameof(CustomDifficulty)}.Resources.AnnoyingChallenge_Icon.png"),
                 activatedTexture: Plugin.LoadTex($"{nameof(CustomDifficulty)}.Resources.AnnoyingChallenge_SelectedIcon.png")
             ).Challenge.challengeType;

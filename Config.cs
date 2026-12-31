@@ -8,6 +8,9 @@ namespace CustomDifficulty {
         private static ConfigEntry<bool> _shouldAddChallenges;
         internal static bool ShouldAddChallenges => _shouldAddChallenges.Value;
         
+        private static ConfigEntry<bool> _shouldPatchChallenges;
+        internal static bool ShouldPatchChallenges => _shouldPatchChallenges.Value;
+        
         internal enum Difficulty {
             Custom,
             Random,
@@ -36,21 +39,25 @@ namespace CustomDifficulty {
         private static ConfigEntry<Vector2> _randomState;
 
         internal static void Initialize(Plugin plugin) {
-            _shouldAddChallenges = plugin.Config.Bind(
-                "Сhallenges", "Add Challenges", true,
-                "Should add custom KCM challenges?"
-            );
             _currentDifficulty = plugin.Config.Bind(
                 "Base Presets", "Difficulty", Difficulty.Normal,
                 ""
             );
             _minDifficulty = plugin.Config.Bind(
                 "Manual Setting", "Min difficulty value", (byte)0,
-                "Difficulty will be not less than this value. \nTip: Parameter \"Difficulty\" must be \"Custom\"\nTip: Value greater than 20 will make opponent don't place cards."
+                "Difficulty will be not less than this value. \nTip: Parameter \"Difficulty\" must be \"Custom\"!\nTip: Value greater than 20 will make opponent don't place cards."
             );
             _maxDifficulty = plugin.Config.Bind(
                 "Manual Setting", "Max difficulty value", (byte)20,
                 "Difficulty will be not less than this value. \nTip: Parameter \"Difficulty\" must be \"Custom\"!\nTip: Value greater than 20 will make opponent don't place cards."
+            );
+            _shouldAddChallenges = plugin.Config.Bind(
+                "Сhallenges", "Add Challenges", true,
+                "Should add custom KCM challenges?"
+            );
+            _shouldPatchChallenges = plugin.Config.Bind(
+                "Сhallenges", "TEST * Improve Annoying Affects", true,
+                "Should an Annoying Difficulty Challenge make other active challenges harder? (Grizzly Bosses only)"
             );
             _randomState = plugin.Config.Bind(
                 "Тechnical", "Random State", new Vector2(0, 0),

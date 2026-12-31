@@ -1,3 +1,5 @@
-*.csproj
 /bin
+/.idea
+/.dependencies
+/obj/Debug
 /obj
