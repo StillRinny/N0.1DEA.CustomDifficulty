@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.IO;
+﻿using System.IO;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
@@ -27,19 +26,12 @@ namespace CustomDifficulty
             if (DiffConfig.ShouldAddChallenges) {
                 AnnoyingDifficultyChallenge.Add();
                 RandomDifficultyChallenge.Add();
+                CostInflationChallenge.Add();
             }
             Log.LogInfo("Coded with <3 | by StillRinny");
             Log.LogInfo($"Tip: Config filename is: \"{PluginInfo.PLUGIN_GUID}.cfg\"");
             Log.LogInfo($"Difficulty: \"{DiffConfig.CurrentDifficulty}\"; Min: {DiffConfig.MinDifficulty}; Max: {DiffConfig.MaxDifficulty}");
             //Log.LogInfo("Loading finished!");
-        }
-
-        private static class PluginInfo {
-            public const string PLUGIN_GUID = "N0.1DEA.CustomDifficulty";
-
-            public const string PLUGIN_NAME =  "Custom Difficulty";
-
-            public const string PLUGIN_VERSION = "1.1.9";
         }
 
         internal static void ShowChallengeActivation() {
@@ -54,7 +46,7 @@ namespace CustomDifficulty
             }
             return challenge;
         }
-        
+
         internal static string TryChangeGrizzly(string card) {
             if (card == "Grizzly") {
                 card = "Urayuli";
@@ -83,6 +75,8 @@ namespace CustomDifficulty
                 Log.LogError($"[{nameof(ShowActivationIfRandomReplacement)}] Replacements not found");*/
         }
         
+        // Nevernammed's Tools:
+        // https://github.com/Nevernamed22/NevernamedsSigils/blob/master/NevernamedsSigils/Tools.cs
         internal static Texture2D LoadTex(string path) {
             byte[] imgBytes = ExtractEmbeddedResource(path);
             Texture2D tex = new Texture2D(2, 2);
@@ -106,5 +100,14 @@ namespace CustomDifficulty
     public abstract class Challenge {
         public static readonly AscensionChallenge AnnoyingDifficulty = AnnoyingDifficultyChallenge.ID;
         public static readonly AscensionChallenge RandomDifficulty = RandomDifficultyChallenge.ID;
+        public static readonly AscensionChallenge CostInflation = CostInflationChallenge.ID;
+    }
+    
+    internal static class PluginInfo {
+        internal const string PLUGIN_GUID = "N0.1DEA.CustomDifficulty";
+
+        internal const string PLUGIN_NAME =  "Custom Difficulty";
+
+        internal const string PLUGIN_VERSION = "1.2.1";
     }
 }

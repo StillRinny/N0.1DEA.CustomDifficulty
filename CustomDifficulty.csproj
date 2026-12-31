@@ -1,20 +1,21 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>CustomDifficulty</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Define game directory as a property that can be overridden -->
     <GameDir Condition="'$(GameDir)' == ''">N:\Programs\Steam\steamapps\common\Inscryption\Inscryption_Data\Managed</GameDir>
     <ModDir Condition="'$(ModDir)' == ''">N:\Programs\overwolf\Data\Inscryption\profiles\Default\BepInEx</ModDir>
-    <RootNamespace>CustomDifficulty</RootNamespace>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ModVersion Condition="'$(ModVer)' == ''">1.2.1</ModVersion>
     <!-- Assembly Info -->
-    <Version>1.1.9</Version>
+    <Version>$(ModVer)</Version>
     <Authors>Arina Orlova (StillRinny)</Authors>
     <Description>A Custom Difficulty Inscryption mod</Description>
     <Copyright>Arina Orlova (StillRinny)</Copyright>
     <Title>Custom Difficulty Inscryption Mod</Title>
     <Product>Custom Difficulty Inscryption Mod</Product>
-    <AssemblyVersion>1.1.9</AssemblyVersion>
-    <FileVersion>3.9</FileVersion>
+    <AssemblyVersion>$(ModVer)</AssemblyVersion>
+    <FileVersion>4.0</FileVersion>
 </PropertyGroup>
     
 <ItemGroup>
@@ -37,8 +38,12 @@
         <Private>False</Private>
     </Reference>
     <!-- Game assemblies -->
+    <!--<Reference Include="Assembly-CSharp">
+      <HintPath>$(GameDir)\Assembly-CSharp.dll</HintPath>
+      <Private>False</Private>
+    </Reference>-->
     <Reference Include="Assembly-CSharp">
-        <HintPath>$(GameDir)\Assembly-CSharp.dll</HintPath>
+        <HintPath>.dependencies\Assembly-CSharp-nstrip.dll</HintPath>
         <Private>False</Private>
     </Reference>
     <Reference Include="Rewired_Core">

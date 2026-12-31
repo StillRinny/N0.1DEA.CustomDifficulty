@@ -1,5 +1,10 @@
-﻿using BepInEx.Configuration;
+﻿using System;
+using System.ComponentModel;
+using System.Linq;
+using BepInEx.Configuration;
 using DiskCardGame;
+using InscryptionAPI.Saves;
+using Sirenix.Utilities;
 using UnityEngine;
 
 namespace CustomDifficulty {
@@ -35,10 +40,13 @@ namespace CustomDifficulty {
 
         private static ConfigEntry<byte> _maxDifficulty;
         internal static int MaxDifficulty { get; private set; }
-
-        private static ConfigEntry<Vector2> _randomState;
+        
 
         internal static void Initialize(Plugin plugin) {
+            _shouldAddChallenges = plugin.Config.Bind(
+                "Сhallenges", "Add Challenges", true,
+                "Should add custom KCM challenges?"
+            );
             _currentDifficulty = plugin.Config.Bind(
                 "Base Presets", "Difficulty", Difficulty.Normal,
                 ""
@@ -59,10 +67,6 @@ namespace CustomDifficulty {
                 "Сhallenges", "TEST * Improve Annoying Affects", true,
                 "Should an Annoying Difficulty Challenge make other active challenges harder? (Grizzly Bosses only)"
             );
-            _randomState = plugin.Config.Bind(
-                "Тechnical", "Random State", new Vector2(0, 0),
-                "Technical Stuff. Do not change!"
-            );
             RefreshDifficulty();
             if (CurrentDifficulty != Difficulty.Custom) SetupBlueprint();
             if (MinDifficulty > MaxDifficulty) MaxDifficulty = MinDifficulty;
@@ -79,6 +83,7 @@ namespace CustomDifficulty {
             byte max = 20;
             switch (CurrentDifficulty) {
                 case Difficulty.Normal:
+                case Difficulty.Random:
                     break;
                 case Difficulty.Easy:
                     min = 0;
@@ -92,9 +97,6 @@ namespace CustomDifficulty {
                     min = 20;
                     max = 20;
                     break;
-                case Difficulty.Random:
-                    LoadRandomState();
-                    return;
             }
             MinDifficulty = min;
             MaxDifficulty = max;
@@ -107,24 +109,17 @@ namespace CustomDifficulty {
                 return MaxDifficulty;
             }
             difficulty += MinDifficulty;
-            //Plugin.Log.LogMessage($"Difficulty has been changed: {Mathf.Min(difficulty, MaxDifficulty)}"); // Log
+            Plugin.Log.LogMessage($"Difficulty has been changed: {Mathf.Min(difficulty, MaxDifficulty)}"); // Log
             return Mathf.Min(difficulty, MaxDifficulty);
         }
         
-        internal static void RandomizeDifficulty() { // On TurnManager CleanUpPhase
+        internal static void RandomizeDifficulty() { // On TurnManager StartGame
             if (!SaveFile.IsAscension) return;
             if (CurrentDifficulty != Difficulty.Random) return;
             int seed = SaveManager.SaveFile.GetCurrentRandomSeed();
             MinDifficulty = SeededRandom.Range(0, 20, seed);
             MaxDifficulty = SeededRandom.Range(MinDifficulty, 20, seed * 10 + 10);
-            _randomState.Value = new Vector2(MinDifficulty, MaxDifficulty);
-            //Plugin.Log.LogMessage($"Random Difficulty State: Min: {MinDifficulty}; Max: {MaxDifficulty}"); // Log
-        }
-
-        internal static void LoadRandomState() {
-            var state = _randomState.Value;
-            MinDifficulty = (int)state.x;
-            MaxDifficulty = (int)state.y;
+            Plugin.Log.LogWarning($"Random Difficulty State: Min: {MinDifficulty}; Max: {MaxDifficulty}"); // Log
         }
     }
 }

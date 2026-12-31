@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
-using BepInEx;
+using CustomDifficulty.Challenges;
 using DiskCardGame;
 using HarmonyLib;
-using Sirenix.Utilities;
+
 using DiffConfig = CustomDifficulty.Config;
 
 namespace CustomDifficulty
@@ -24,7 +24,6 @@ namespace CustomDifficulty
             }
             else if (AscensionSaveData.Data.ChallengeIsActive(Challenge.RandomDifficulty)) {
                 DiffConfig.CurrentDifficulty = DiffConfig.Difficulty.Random;
-                DiffConfig.LoadRandomState();
                 Plugin.CurrentChallenge = Challenge.RandomDifficulty;
             }
             else {
@@ -54,7 +53,7 @@ namespace CustomDifficulty
                 [164] ldloc.2 NULL
                 [165] ldarg.0 NULL
                 [166] callvirt int DiskCardGame.EncounterData::get_Difficulty()
-                    [<+] call int CustomDifficulty.Plugin::ChangeDifficulty(int value)
+                [<+] call int CustomDifficulty.Plugin::ChangeDifficulty(int value)
                 [167] callvirt void DiskCardGame.Opponent::set_Difficulty(int value)
             /*/
             int index = 166;
@@ -86,7 +85,7 @@ namespace CustomDifficulty
             /*/ After: turnManager.StartCoroutine(Singleton<ResourcesManager>.Instance.Setup());
                 [101] ldc.i4.m1 NULL
                 [102] stfld
-                    [<+] call void CustomDifficulty.AnnoyingDifficultyChallenge::ShowActivationIcon()
+                [<+] call void CustomDifficulty.AnnoyingDifficultyChallenge::ShowActivationIcon()
                 [103] ldarg.0 NULL
                 [104] ldc.i4.4 NULL
             /*/
@@ -107,7 +106,7 @@ namespace CustomDifficulty
                 [202] ldarg.0 NULL [Label11]
                 [203] ldc.i4.m1 NULL
                 [204] stfld int DiskCardGame.TurnManager+<SetupPhase>d__79::<>1__state
-                    [<+] call void CustomDifficulty.AnnoyingDifficultyChallenge::ShowActivationIcon()
+                [<+] call void CustomDifficulty.AnnoyingDifficultyChallenge::ShowActivationIcon()
                 [205] ldloc.1 NULL
             /*/
             /*index = 204;
@@ -125,123 +124,105 @@ namespace CustomDifficulty
             return codeInstructions;
         }
         
-        [HarmonyPatch(typeof(TurnManager), "CleanupPhase")]
-        [HarmonyPostfix]
-        public static void CleanupPhasePostfix() {
+        [HarmonyPatch(typeof(TurnManager), "StartGame", typeof(CardBattleNodeData))]
+        [HarmonyPrefix]
+        public static void StartGamePrefix() {
             DiffConfig.RandomizeDifficulty();
         }
-
-        /*[HarmonyTranspiler]
-        [HarmonyPatch(typeof(EncounterBuilder), "Build")]
-        public static IEnumerable<CodeInstruction> EncounterBuilder_Build(IEnumerable<CodeInstruction> instructions) {
-            List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
-            //for(int i = 0; i < 100; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
-            /*/
-                //Old: int difficulty = nodeData.difficulty + RunState.Run.DifficultyModifier;
-                //New: int difficulty = Plugin.ChangeDifficulty(nodeData.difficulty + RunState.Run.DifficultyModifier);
-            /*/
-            /*/ //Opcodes
-                //[33] ldfld int DiskCardGame.CardBattleNodeData::difficulty
-                //[34] call static DiskCardGame.RunState DiskCardGame.RunState::get_Run()
-                //[35] callvirt int DiskCardGame.RunState::get_DifficultyModifier()
-                //[36] add NULL
-                    //[<+] call int CustomDifficulty.Plugin::ChangeDifficulty(int value)
-            /*/
-            int index = 36;
-            _lb:
-            if (codeInstructions[index].opcode == OpCodes.Add && 
-                    codeInstructions[index - 1].opcode == OpCodes.Callvirt &&
-                        codeInstructions[index - 1].operand.ToString() == "Int32 get_DifficultyModifier()") {
-                MethodInfo method = AccessTools.Method(typeof(DiffConfig), nameof(DiffConfig.ChangeDifficulty), new [] {
-                    typeof (int)
-                });
-                codeInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Call, method));
-            }
-            else {
-                index++;
-                goto _lb;
-            }
-            return codeInstructions;
-        }*/
-
-        /*[HarmonyTranspiler]
-        [HarmonyPatch(typeof(TurnManager), "StartGame", typeof(CardBattleNodeData))]
-        public static IEnumerable<CodeInstruction> TurnManager_StartGame(IEnumerable<CodeInstruction> instructions) {
-            List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
-            //for(int i = 0; i < 49; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
-            /*/
-                //Old: encounterData.Difficulty = nodeData.difficulty;
-                //New: encounterData.Difficulty = Plugin.ChangeDifficulty(nodeData.difficulty);
-            /*/
-            /*/ //Opcodes
-                //[46] ldloc.0 NULL [Label4, Label5] // encounterData
-                //[47] ldarg.1 NULL // nodeData
-                //[48] ldfld int DiskCardGame.CardBattleNodeData::difficulty
-                    //[<+] call int CustomDifficulty.Plugin::ChangeDifficulty(int value)
-                //[49] callvirt void DiskCardGame.EncounterData::set_Difficulty(int value)
-            /*/
-            int index = 48;
-            _lb:
-            if (codeInstructions[index].opcode == OpCodes.Ldfld && 
-                    codeInstructions[index].operand.ToString() == "System.Int32 difficulty") {
-                MethodInfo method = AccessTools.Method(typeof(DiffConfig), nameof(DiffConfig.ChangeDifficulty), new [] {
-                    typeof (int)
-                });
-                codeInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Call, method));
-            }
-            else {
-                index++;
-                goto _lb;
-            }
-            return codeInstructions;
-        }*/
-            
-        /*[HarmonyTranspiler] // todo: absolutely useless 
-        [HarmonyPatch(typeof(LeshyBattleSequencer), "BuildCustomEncounter")]
-        public static IEnumerable<CodeInstruction> LeshyBattleSequencer_BuildCustomEncounter(IEnumerable<CodeInstruction> instructions) {
-            List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
-            for(int i = 0; i <= 37; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
-            int index = 22;
-            _lb:
-            if (codeInstructions[index].opcode == OpCodes.Ldc_I4_1 && 
-                    codeInstructions[index + 1].opcode == OpCodes.Call &&
-                        codeInstructions[index-1].operand.ToString() == Int32 get_DifficultyModifier()) {
-                Plugin.Log.LogError(codeInstructions[index + 1].operand.ToString());
-                MethodInfo method = AccessTools.Method(typeof(Plugin), nameof(Plugin.ChangeDifficulty), new [] {
-                    typeof (int)
-                });
-                //[33] ldfld int DiskCardGame.CardBattleNodeData::difficulty
-                //[34] call static DiskCardGame.RunState DiskCardGame.RunState::get_Run()
-                //[35] callvirt int DiskCardGame.RunState::get_DifficultyModifier()
-                //[36] add NULL
-                    
-                //codeInstructions.Insert(index - 2, new CodeInstruction(OpCodes.Ldarg_1)); // index 47
-                //codeInstructions.Insert(index - 2, new CodeInstruction(OpCodes.Ldarg_1));
-                codeInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Call, method)); 
-                //codeInstructions.Insert(index + 2, codeInstructions[index].Clone());
-                //codeInstructions.Insert(index + 2, new CodeInstruction(OpCodes.Ldarg_1));
-                //codeInstructions.Insert(index + 3, new CodeInstruction(OpCodes.Stfld, operand));
-            }
-            else {
-                index++;
-                goto _lb;
-            }
-            
-            return codeInstructions;
-        }*/
         
         /*/
-         *  Mergeing "Grizzly Bosses" Show Activation with Annoying Challenge Icon
+         * Make player's deck cards more expensive after boss fight battle
+        /*/
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(TurnManager), "CleanupPhase", MethodType.Enumerator)]
+        public static IEnumerable<CodeInstruction> TurnManager_CleanupPhase(IEnumerable<CodeInstruction> instructions) {
+            List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
+            //for(int i = 215; i < 230; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
+            /*/
+                [219] ldloc.1 NULL [Label23, Label24]
+                [<++] call static void CustomDifficulty.CostInflationChallenge::RaiseCardsCost()
+                [<++] ldloc.1
+                [220] ldfld DiskCardGame.Opponent DiskCardGame.TurnManager::opponent
+                [221] callvirt UnityEngine.GameObject UnityEngine.Component::get_gameObject()
+                [222] call static void UnityEngine.Object::Destroy(UnityEngine.Object obj)
+                [223] call static DiskCardGame.GameFlowManager Singleton<DiskCardGame.GameFlowManager>::get_Instance()
+            /*/
+            int index = 217;
+            _lb:
+            if (codeInstructions[index].opcode == OpCodes.Ldloc_1 &&
+                    codeInstructions[index + 2].opcode == OpCodes.Callvirt && 
+                    codeInstructions[index + 2].operand.ToString() == "UnityEngine.GameObject get_gameObject()" &&
+                    codeInstructions[index + 2].operand.ToString() == "UnityEngine.GameObject get_gameObject()" &&
+                        codeInstructions[index + 3].opcode == OpCodes.Call &&
+                        codeInstructions[index + 3].operand.ToString() == "Void Destroy(UnityEngine.Object)") {
+                MethodInfo method = AccessTools.Method(typeof(CostInflationChallenge), nameof(CostInflationChallenge.RaiseCardsCost), new [] {
+                    typeof (TurnManager)
+                });
+                codeInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Ldloc_1));
+                codeInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Call, method));
+            }
+            else {
+                index++;
+                goto _lb;
+            }
+            return codeInstructions;
+        }
+        
+        /*/
+         *  Show Activation on Preview after bossfight 
+        /*/
+        [HarmonyPatch(typeof(DeckReviewSequencer), "OnEnterDeckView")]
+        [HarmonyPostfix]
+        public static void OnEnterDeckViewPatch() {
+            CostInflationChallenge.TryShowActivation();
+        }
+            
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(CardDrawPiles3D), "DrawOpeningHand", MethodType.Enumerator)]
+        public static IEnumerable<CodeInstruction> CardDrawPiles3D_DrawOpeningHand(IEnumerable<CodeInstruction> instructions) {
+            List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
+            //for(int i = 77; i < 88; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
+            /*/
+                [79] ldloc.s 5 (DiskCardGame.CardInfo)
+                [80] callvirt bool DiskCardGame.Deck::HasCard(DiskCardGame.CardInfo card)
+                [81] brfalse Label9
+                [<+] ldloc.s 5 (DiskCardGame.CardInfo)
+                [<+] call static void CustomDifficulty.CostInflationChallenge::TryShowActivation(DiskCardGame.CardInfo card)
+                [82] ldloc.2 NULL
+                [83] ldfld DiskCardGame.CardPile DiskCardGame.CardDrawPiles3D::pile
+                [84] callvirt void DiskCardGame.CardPile::Draw()
+            /*/
+            object operand;
+            int index = 77;
+            _lb:
+            if (codeInstructions[index].opcode == OpCodes.Ldloc_S &&
+                    codeInstructions[index + 2].opcode == OpCodes.Brfalse &&
+                        codeInstructions[index + 3].opcode == OpCodes.Ldloc_2) {
+                operand = codeInstructions[index].operand;
+                MethodInfo method = AccessTools.Method(typeof(CostInflationChallenge), nameof(CostInflationChallenge.TryShowActivation), new [] {
+                    typeof (CardInfo)
+                });
+                codeInstructions.Insert(index + 3, new CodeInstruction(OpCodes.Call, method));
+                codeInstructions.Insert(index + 3, new CodeInstruction(OpCodes.Ldloc_S, operand));
+            }
+            else {
+                index++;
+                goto _lb;
+            }
+            return codeInstructions;
+        }
+        
+        /*/
+         *  Merging "Grizzly Bosses" Show Activation with Annoying Challenge Icon
         /*/
         [HarmonyTranspiler]
         [HarmonyPatch(typeof(Part1BossOpponent), "GrizzlyGlitchSequence", MethodType.Enumerator)]
         public static IEnumerable<CodeInstruction> Part1BossOpponent_GrizzlyGlitchSequence(IEnumerable<CodeInstruction> instructions) {
-            if (!DiffConfig.ShouldPatchChallenges) return instructions;
             List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
             //for(int i = 8; i < 30; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
             /*/
                 [13] ldc.i4.s 13
-                    [<+] call static int CustomDifficulty.Plugin.TryChangeChallengeIcon(int)
+                [<+] call static int CustomDifficulty.Plugin.TryChangeChallengeIcon(int)
                 [14] call static void DiskCardGame.ChallengeActivationUI::TryShowActivation(DiskCardGame.AscensionChallenge challenge)
             /*/
             int index = 13;
@@ -267,13 +248,12 @@ namespace CustomDifficulty
         [HarmonyTranspiler]
         [HarmonyPatch(typeof(Tutorial4BattleSequencer), "BearGlitchSequence", MethodType.Enumerator)]
         public static IEnumerable<CodeInstruction> Tutorial4BattleSequencer_BearGlitchSequence(IEnumerable<CodeInstruction> instructions) {
-            if (!DiffConfig.ShouldPatchChallenges) return instructions;
             List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
             //for(int i = 8; i < codeInstructions.Count(); i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
             /*/
                 [137] callvirt string UnityEngine.Object::get_name()
                 [138] ldstr "Grizzly"
-                    [<+] call static string CustomDifficulty.Plugin.TryChangeGrizzly(string)
+                [<+] call static string CustomDifficulty.Plugin.TryChangeGrizzly(string)
                 [139] call static bool string::op_Equality(string a, string b)
             /*/
             int index = 134;
@@ -293,7 +273,7 @@ namespace CustomDifficulty
             /*/
                 [11] ldarg.0
                 [12] ldstr "Grizzly"
-                    [<+] call static string CustomDifficulty.Plugin.TryChangeGrizzly(string)
+                [<+] call static string CustomDifficulty.Plugin.TryChangeGrizzly(string)
                 [13] call static DiskCardGame.CardInfo DiskCardGame.CardLoader::GetCardByName(string name)
             /*/
             index = 10;
@@ -314,9 +294,7 @@ namespace CustomDifficulty
         
         [HarmonyTranspiler]
         [HarmonyPatch(typeof(EncounterBuilder), "BuildOpponentTurnPlan")]
-        public static IEnumerable<CodeInstruction> EncounterBuilder_BuildOpponentTurnPlan(IEnumerable<CodeInstruction> instructions)
-        {
-            if (!DiffConfig.ShouldPatchChallenges) return instructions;
+        public static IEnumerable<CodeInstruction> EncounterBuilder_BuildOpponentTurnPlan(IEnumerable<CodeInstruction> instructions) {
             List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
             //for(int i = 30; i < codeInstructions.Count; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
             /*/
@@ -418,11 +396,13 @@ namespace CustomDifficulty
             for(int i = 30; i < codeInstructions.Count; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
             return codeInstructions;
         }*/
-        
+
+        /*/
+         * Random card replacement. todo: WHAT IS IT, AND HOW IT WORKS? I'VE FORGOT "/
+        /*/
         [HarmonyTranspiler]
         [HarmonyPatch(typeof(Opponent), "QueueNewCards", MethodType.Enumerator)]
-        public static IEnumerable<CodeInstruction> Opponent_QueueNewCards(IEnumerable<CodeInstruction> instructions)
-        {
+        public static IEnumerable<CodeInstruction> Opponent_QueueNewCards(IEnumerable<CodeInstruction> instructions) {
             if (!DiffConfig.ShouldPatchChallenges) return instructions;
             List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
             //for(int i = 30; i < codeInstructions.Count; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
@@ -500,5 +480,104 @@ namespace CustomDifficulty
             //for(int i = 30; i < codeInstructions.Count; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
             return codeInstructions;
         }
+
+        /*[HarmonyTranspiler]
+        [HarmonyPatch(typeof(EncounterBuilder), "Build")]
+        public static IEnumerable<CodeInstruction> EncounterBuilder_Build(IEnumerable<CodeInstruction> instructions) {
+            List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
+            //for(int i = 0; i < 100; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
+            /*/
+                //Old: int difficulty = nodeData.difficulty + RunState.Run.DifficultyModifier;
+                //New: int difficulty = Plugin.ChangeDifficulty(nodeData.difficulty + RunState.Run.DifficultyModifier);
+            /*/
+            /*/ //Opcodes
+                //[33] ldfld int DiskCardGame.CardBattleNodeData::difficulty
+                //[34] call static DiskCardGame.RunState DiskCardGame.RunState::get_Run()
+                //[35] callvirt int DiskCardGame.RunState::get_DifficultyModifier()
+                //[36] add NULL
+                //[<+] call int CustomDifficulty.Plugin::ChangeDifficulty(int value)
+            /*/
+            int index = 36;
+            _lb:
+            if (codeInstructions[index].opcode == OpCodes.Add && 
+                    codeInstructions[index - 1].opcode == OpCodes.Callvirt &&
+                        codeInstructions[index - 1].operand.ToString() == "Int32 get_DifficultyModifier()") {
+                MethodInfo method = AccessTools.Method(typeof(DiffConfig), nameof(DiffConfig.ChangeDifficulty), new [] {
+                    typeof (int)
+                });
+                codeInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Call, method));
+            }
+            else {
+                index++;
+                goto _lb;
+            }
+            return codeInstructions;
+        }*/
+
+        /*[HarmonyTranspiler]
+        [HarmonyPatch(typeof(TurnManager), "StartGame", typeof(CardBattleNodeData))]
+        public static IEnumerable<CodeInstruction> TurnManager_StartGame(IEnumerable<CodeInstruction> instructions) {
+            List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
+            //for(int i = 0; i < 49; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
+            /*/
+                //Old: encounterData.Difficulty = nodeData.difficulty;
+                //New: encounterData.Difficulty = Plugin.ChangeDifficulty(nodeData.difficulty);
+            /*/
+            /*/ //Opcodes
+                //[46] ldloc.0 NULL [Label4, Label5] // encounterData
+                //[47] ldarg.1 NULL // nodeData
+                //48] ldfld int DiskCardGame.CardBattleNodeData::difficulty
+                //[<+] call int CustomDifficulty.Plugin::ChangeDifficulty(int value)
+                //[49] callvirt void DiskCardGame.EncounterData::set_Difficulty(int value)
+            /*/
+            int index = 48;
+            _lb:
+            if (codeInstructions[index].opcode == OpCodes.Ldfld && 
+                    codeInstructions[index].operand.ToString() == "System.Int32 difficulty") {
+                MethodInfo method = AccessTools.Method(typeof(DiffConfig), nameof(DiffConfig.ChangeDifficulty), new [] {
+                    typeof (int)
+                });
+                codeInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Call, method));
+            }
+            else {
+                index++;
+                goto _lb;
+            }
+            return codeInstructions;
+        }*/
+            
+        /*[HarmonyTranspiler] // todo: absolutely useless 
+        [HarmonyPatch(typeof(LeshyBattleSequencer), "BuildCustomEncounter")]
+        public static IEnumerable<CodeInstruction> LeshyBattleSequencer_BuildCustomEncounter(IEnumerable<CodeInstruction> instructions) {
+            List<CodeInstruction> codeInstructions = new List<CodeInstruction>(instructions);
+            for(int i = 0; i <= 37; i++) Plugin.Log.LogError($"[{i}] " + codeInstructions[i]); // Extractor
+            int index = 22;
+            _lb:
+            if (codeInstructions[index].opcode == OpCodes.Ldc_I4_1 && 
+                    codeInstructions[index + 1].opcode == OpCodes.Call &&
+                        codeInstructions[index-1].operand.ToString() == Int32 get_DifficultyModifier()) {
+                Plugin.Log.LogError(codeInstructions[index + 1].operand.ToString());
+                MethodInfo method = AccessTools.Method(typeof(Plugin), nameof(Plugin.ChangeDifficulty), new [] {
+                    typeof (int)
+                });
+                //[33] ldfld int DiskCardGame.CardBattleNodeData::difficulty
+                //[34] call static DiskCardGame.RunState DiskCardGame.RunState::get_Run()
+                //[35] callvirt int DiskCardGame.RunState::get_DifficultyModifier()
+                //[36] add NULL
+                    
+                //codeInstructions.Insert(index - 2, new CodeInstruction(OpCodes.Ldarg_1)); // index 47
+                //codeInstructions.Insert(index - 2, new CodeInstruction(OpCodes.Ldarg_1));
+                codeInstructions.Insert(index + 1, new CodeInstruction(OpCodes.Call, method)); 
+                //codeInstructions.Insert(index + 2, codeInstructions[index].Clone());
+                //codeInstructions.Insert(index + 2, new CodeInstruction(OpCodes.Ldarg_1));
+                //codeInstructions.Insert(index + 3, new CodeInstruction(OpCodes.Stfld, operand));
+            }
+            else {
+                index++;
+                goto _lb;
+            }
+            
+            return codeInstructions;
+        }*/
     }
 }
