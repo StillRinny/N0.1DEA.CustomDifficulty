@@ -18,10 +18,7 @@
 </PropertyGroup>
     
 <ItemGroup>
-    <EmbeddedResource Include="Resources\AnnoyingChallenge_Icon.png" />
-    <EmbeddedResource Include="Resources\AnnoyingChallenge_SelectedIcon.png" />
-    <EmbeddedResource Include="Resources\RandomChallenge_Icon.png" />
-    <EmbeddedResource Include="Resources\RandomChallenge_SelectedIcon.png" />
+    <EmbeddedResource Include="plugin\Resources\*.png" />
 </ItemGroup>
 
 <ItemGroup>

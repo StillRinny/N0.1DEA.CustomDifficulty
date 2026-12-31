@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CustomDifficulty", "CustomDifficulty.csproj", "{237A0BA1-34B1-42EA-A8CA-3480930322FF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{237A0BA1-34B1-42EA-A8CA-3480930322FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{237A0BA1-34B1-42EA-A8CA-3480930322FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{237A0BA1-34B1-42EA-A8CA-3480930322FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{237A0BA1-34B1-42EA-A8CA-3480930322FF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

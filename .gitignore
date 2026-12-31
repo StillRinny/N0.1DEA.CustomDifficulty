@@ -3,3 +3,4 @@
 /.dependencies
 /obj/Debug
 /obj
+*.user
